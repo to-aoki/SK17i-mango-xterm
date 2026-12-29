@@ -1,0 +1,11 @@
+#!/bin/sh
+export PATH=/usr/local/bin:/usr/bin:/bin
+export HOME=/home/mobile
+cd "$HOME" || exit 1
+xset s off
+xsetroot -solid '#143340'
+openbox --sm-disable &
+if [ ! -e /etc/mango-no-jp ]; then
+ /opt/sk17/jp
+fi
+exec xterm -fn 6x10 -geometry 68x22+0+0 -bg '#101e29' -fg '#dbf1e7' -title 'SK17i | console' -ls

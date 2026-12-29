@@ -1,0 +1,27 @@
+# Only explicitly reviewed source files belong in this tree.
+*
+!*/
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/NOTICE.md
+!/Makefile
+!/docs/build.md
+!/docs/wifi.md
+!/src/panel.c
+!/src/sk17-light.c
+!/boot/init
+!/boot/screen.c
+!/boot/pack.py
+!/patches/COPYING
+!/patches/wl12xx-assoc.patch
+!/tests/auth-test.py
+!/tools/console-keys.py
+!/overlay/etc/init.d/sk17-light
+!/overlay/opt/sk17/jp
+!/overlay/opt/sk17/xsession
+!/overlay/usr/share/X11/xkb/symbols/sk17
+/build/
+/backup/
+/custom/
+/code/

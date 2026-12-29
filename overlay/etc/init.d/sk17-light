@@ -1,0 +1,10 @@
+#!/sbin/openrc-run
+command=/usr/local/sbin/sk17-light
+command_background=yes
+pidfile=/run/sk17-light.pid
+output_log=/var/log/sk17-light.log
+error_log=/var/log/sk17-light.log
+depend() {
+ need localmount
+ after bootmisc
+}

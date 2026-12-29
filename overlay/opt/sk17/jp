@@ -1,0 +1,14 @@
+#!/bin/sh
+export HOME=/home/mobile LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 XMODIFIERS=@im=fcitx
+cd "$HOME" || exit 1
+if [ "$1" != inside ]; then exec dbus-run-session -- /opt/sk17/jp inside; fi
+export XDG_RUNTIME_DIR=$(mktemp -d /tmp/mangoime.XXXXXX)
+fcitx5 -D &
+ime=$!
+sleep 4
+setxkbmap -layout sk17
+fcitx5-remote
+xterm -u8 -fa 'Misc Fixed:pixelsize=11' -fw 'IPAGothic:pixelsize=11' -fs 8.25 -geometry 48x14+0+0 -bg '#101e29' -fg '#dbf1e7' -cr '#4ee8b3' -title 'SK17i JP' -xrm 'XTerm*inputMethod: fcitx' -xrm 'XTerm*openIm: true' -e /bin/bash -c 'printf "日本語入力  Shift + Space\n"; exec /bin/bash -l'
+kill "$ime" 2>/dev/null
+wait "$ime"
+rmdir "$XDG_RUNTIME_DIR"

@@ -1,0 +1,62 @@
+Subject: [PATCH] wl12xx: handle separate BSSID and association notifications
+Modified 2026-12-26 for Xperia mini pro (mango)
+Based on drivers/net/wireless/wl12xx/main.c
+Copyright (C) 2008-2010 Nokia Corporation
+SPDX-License-Identifier: GPL-2.0-only
+
+Trigger JOIN on the first valid association if mac80211 already reported
+the BSSID. Latch peer state on success, clear it on deauthorization and
+only cancel an active remain-on-channel operation.
+
+--- a/drivers/net/wireless/wl12xx/main.c
++++ b/drivers/net/wireless/wl12xx/main.c
+@@ -404,14 +404,17 @@
+ 	if (!test_bit(WLVIF_FLAG_STA_ASSOCIATED, &wlvif->flags))
+ 		return 0;
+ 
+-	if (test_and_set_bit(WLVIF_FLAG_STA_STATE_SENT, &wlvif->flags))
++	if (test_bit(WLVIF_FLAG_STA_STATE_SENT, &wlvif->flags))
+ 		return 0;
+ 
+ 	ret = wl12xx_cmd_set_peer_state(wl, wlvif->sta.hlid);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	wl12xx_croc(wl, wlvif->role_id);
++	/* Both callers hold wl->mutex. Only latch confirmed peer state. */
++	set_bit(WLVIF_FLAG_STA_STATE_SENT, &wlvif->flags);
++	if (test_bit(wlvif->role_id, wl->roc_map))
++		wl12xx_croc(wl, wlvif->role_id);
+ 
+ 	wl1271_info("Association completed.");
+ 	return 0;
+@@ -3791,7 +3794,11 @@
+ 		wlvif->rssi_thold = bss_conf->cqm_rssi_thold;
+ 	}
+ 
+-	if (changed & BSS_CHANGED_BSSID &&
++	/* mac80211 may report BSSID before association. Join once the
++	 * association is valid, before installing the station keys. */
++	if (((changed & BSS_CHANGED_BSSID) ||
++	     (!is_ibss && (changed & BSS_CHANGED_ASSOC) &&
++	      !test_bit(WLVIF_FLAG_STA_ASSOCIATED, &wlvif->flags))) &&
+ 	    (is_ibss || bss_conf->assoc))
+ 		if (!is_zero_ether_addr(bss_conf->bssid)) {
+ 			ret = wl12xx_cmd_build_null_data(wl, wlvif);
+@@ -3914,7 +3921,7 @@
+ 				 * we might have to disable roc, if there was
+ 				 * no IF_OPER_UP notification.
+ 				 */
+-				if (!was_ifup) {
++				if (!was_ifup && test_bit(wlvif->role_id, wl->roc_map)) {
+ 					ret = wl12xx_croc(wl, wlvif->role_id);
+ 					if (ret < 0)
+ 						goto out;
+@@ -4348,6 +4355,7 @@
+ 	    old_state == IEEE80211_STA_AUTHORIZED &&
+ 	    new_state == IEEE80211_STA_ASSOC) {
+ 		clear_bit(WLVIF_FLAG_STA_AUTHORIZED, &wlvif->flags);
++		clear_bit(WLVIF_FLAG_STA_STATE_SENT, &wlvif->flags);
+ 		return 0;
+ 	}
+ 

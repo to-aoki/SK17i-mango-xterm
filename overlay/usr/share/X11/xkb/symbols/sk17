@@ -1,0 +1,34 @@
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+ include "us"
+ include "level3(lalt_switch)"
+ key <AD01> { [ q, Q, 1, exclam ] };
+ key <AD02> { [ w, W, 2, at ] };
+ key <AD03> { [ e, E, 3, numbersign ] };
+ key <AD04> { [ r, R, 4, dollar ] };
+ key <AD05> { [ t, T, 5, percent ] };
+ key <AD06> { [ y, Y, 6, asciicircum ] };
+ key <AD07> { [ u, U, 7, ampersand ] };
+ key <AD08> { [ i, I, 8, asterisk ] };
+ key <AD09> { [ o, O, 9, parenleft ] };
+ key <AD10> { [ p, P, 0, parenright ] };
+ key <AC01> { [ a, A, minus, underscore ] };
+ key <AC02> { [ s, S, slash, backslash ] };
+ key <AC03> { [ d, D, colon, semicolon ] };
+ key <AC04> { [ f, F, semicolon, colon ] };
+ key <AC05> { [ g, G, parenleft, bracketleft ] };
+ key <AC06> { [ h, H, parenright, bracketright ] };
+ key <AC07> { [ j, J, dollar, bar ] };
+ key <AC08> { [ k, K, at, asciitilde ] };
+ key <AC09> { [ l, L, ampersand, grave ] };
+ key <AB01> { [ z, Z, exclam, Escape ] };
+ key <AB02> { [ x, X, question, question ] };
+ key <AB03> { [ c, C, equal, equal ] };
+ key <AB04> { [ v, V, plus, plus ] };
+ key <AB05> { [ b, B, underscore, underscore ] };
+ key <AB06> { [ n, N, asterisk, asterisk ] };
+ key <AB07> { [ m, M, numbersign, numbersign ] };
+ key <SPCE> { [ space, space, Tab, Tab ] };
+ replace key <COMP> { [ Control_L ] };
+ modifier_map Control { <COMP> };
+};

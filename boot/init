@@ -1,0 +1,65 @@
+#!/bin/busybox sh
+export PATH=/bin
+/bin/busybox --install -s /bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+echo mango >/sys/power/wake_lock
+led() { echo "$2" > "/sys/class/leds/$1/brightness"; }
+led blue 80
+usb=/sys/class/android_usb/android0
+for n in $(seq 1 18); do
+ test -b /dev/mmcblk0p1 && test -e "$usb/enable" && test -e /dev/fb0 && break
+ sleep 1
+done
+stage=NO_CARD
+if mount -t ext4 -o ro,noload /dev/mmcblk0p1 /root; then
+ stage=SD_ONLY
+ if chroot /root /bin/sh -c 'grep -qx sony-mango-v24.12 /etc/sk17-image && test -x /sbin/init'; then
+  stage=OS_READ
+  umount /root && mount -t ext4 -o rw,noatime /dev/mmcblk0p1 /root && stage=OS_READY
+ fi
+fi
+led blue 0
+if test "$stage" = OS_READY; then
+ if ! test -x /root/bin/bash; then
+  tmp=$(mktemp -d /root/tmp/sk17.XXXXXX)
+  if test -n "$tmp"; then
+   pkg="$tmp/bash-5.2.37-r0.apk"
+   cp /bash.apk "$pkg" && chroot /root /sbin/apk --no-network add "${pkg#/root}" >/root/var/log/sk17-bash.log 2>&1
+   rm -f "$pkg"
+   rmdir "$tmp"
+   sync
+  fi
+ fi
+ if chroot /root /bin/bash --noprofile --norc -c 'test -n "$BASH_VERSION"'; then
+  result=BASHOK
+ else
+  result=NOBASH
+ fi
+else
+ result=$stage
+fi
+screen=NOFB
+if test -e /dev/fb0; then
+ led lcd-backlight 130
+ echo 'SK17i postmarketOS' >/dev/tty1
+ /bin/screen &
+ pid=$!
+ sleep 1
+ if kill -0 "$pid"; then screen=LCD; else screen=FB; fi
+fi
+echo 0 > "$usb/enable"
+echo 0fce > "$usb/idVendor"
+echo e166 > "$usb/idProduct"
+echo "MANGO${result}${screen}" > "$usb/iSerial"
+echo mass_storage > "$usb/functions"
+echo 1 > "$usb/enable"
+if test "$stage" = OS_READY; then
+ led green 70
+ for dir in sys proc dev; do mount -o move /$dir /root/$dir; done
+ exec switch_root /root /sbin/init
+fi
+led red 90
+sleep 120
+poweroff -f
