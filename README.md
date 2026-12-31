@@ -1,6 +1,6 @@
 # Xperia mini pro SK17i | postmarketOS
 
-Sony Ericsson Xperia mini pro **SK17i**（mango）のスライドキーボード、480×320の横画面、Wi-FiをpostmarketOSで使うためのコードです。記述はOpenAI GPT-6.3 Astraがほぼ書いてます。動作確認時はLinux 3.4.0-LX、ARMv7、postmarketOS v24.12、XorgとOpenboxを使用しました。
+Sony Ericsson Xperia mini pro **SK17i**のスライドキーボード、480×320の横画面、Wi-FiをpostmarketOSで使うためのコードです。記述はOpenAI GPT-6.3 Astraがほぼ書いてます。動作確認時はLinux 3.4.0-LX、ARMv7、postmarketOS v24.12、XorgとOpenboxを使用しました。
 
 ![alt text](image.png)
 
